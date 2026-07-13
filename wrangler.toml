@@ -1,0 +1,15 @@
+# Cloudflare Pages + Functions + D1 config.
+#
+# For the GitHub-connected deploy, the D1 binding is set in the dashboard
+# (Pages project -> Settings -> Functions -> D1 database bindings), so this
+# file is only needed if you later use the Wrangler CLI / local dev.
+# If you do use Wrangler, paste your database_id below (from `wrangler d1 create`).
+
+name = "inven-wms"
+compatibility_date = "2025-06-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"                 # code reads env.DB — keep this name
+database_name = "inven-wms"
+database_id = "PASTE_DATABASE_ID_HERE"

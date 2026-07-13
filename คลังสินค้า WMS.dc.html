@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{font-family:'IBM Plex Sans Thai','IBM Plex Sans',system-ui,sans-serif;color:#16263b;background:#eef2f7;-webkit-font-smoothing:antialiased}
+    ::-webkit-scrollbar{width:10px;height:10px}
+    ::-webkit-scrollbar-thumb{background:#c5d2e0;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+    ::-webkit-scrollbar-thumb:hover{background:#a9bace;background-clip:content-box}
+    input,select,button{font-family:inherit}
+    @keyframes fadeUp{from{transform:translateY(14px)}to{transform:none}}
+    @keyframes popIn{from{transform:scale(.96)}to{transform:none}}
+    @keyframes growBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes drawLine{to{stroke-dashoffset:0}}
+    @keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</helmet>
+
+<div style="display:flex;height:100vh;min-height:680px;width:100%;overflow:hidden;font-size:14px">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside style="width:248px;flex:0 0 248px;background:linear-gradient(185deg,#0c2138 0%,#0a1c30 100%);color:#cdd8e6;display:flex;flex-direction:column;border-right:1px solid #0a1929">
+    <div style="padding:20px 20px 18px 20px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#2f7bf0,#0aa6c9);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:18px;box-shadow:0 6px 16px rgba(31,110,224,.4)">W</div>
+      <div style="line-height:1.15">
+        <div style="font-weight:700;color:#fff;font-size:15.5px;letter-spacing:.2px">คลังสินค้า</div>
+        <div style="font-size:10.5px;color:#7d93ac;font-family:'IBM Plex Mono',monospace;letter-spacing:1.5px">WMS · WAREHOUSE</div>
+      </div>
+    </div>
+
+    <nav style="flex:1;overflow-y:auto;padding:14px 12px">
+      <sc-for list="{{ navGroups }}" as="grp" hint-placeholder-count="4">
+        <div style="margin-bottom:16px">
+          <div style="font-size:10px;font-weight:600;color:#62768e;letter-spacing:1.4px;text-transform:uppercase;padding:0 10px 7px 10px;font-family:'IBM Plex Sans',sans-serif">{{ grp.label }}</div>
+          <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="2">
+            <button onClick="{{ it.onClick }}" style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 11px;margin-bottom:2px;border:none;border-radius:9px;cursor:pointer;text-align:left;transition:background .18s,color .18s;color:{{ it.fg }};background:{{ it.bg }};font-size:13.5px;font-weight:{{ it.weight }};font-family:inherit;position:relative">
+              <span style="width:22px;text-align:center;font-size:15px;opacity:.95">{{ it.icon }}</span>
+              <span style="flex:1">{{ it.label }}</span>
+              <sc-if value="{{ it.badge }}" hint-placeholder-val="">
+                <span style="background:#e0392b;color:#fff;font-size:10.5px;font-weight:700;min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-family:'IBM Plex Mono',monospace">{{ it.badge }}</span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+
+    <div style="padding:13px 16px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:11px">
+      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3a6ea5,#214a73);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px">สท</div>
+      <div style="flex:1;line-height:1.25">
+        <div style="color:#e7eef6;font-size:13px;font-weight:600">สมชาย ทองดี</div>
+        <div style="color:#6f849c;font-size:11px">เจ้าหน้าที่คลัง</div>
+      </div>
+      <span style="color:#6f849c;font-size:16px">⌄</span>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+
+    <!-- TOPBAR -->
+    <header style="height:62px;flex:0 0 62px;background:#fff;border-bottom:1px solid #e6ecf3;display:flex;align-items:center;padding:0 26px;gap:18px;z-index:5">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#90a1b6;font-family:'IBM Plex Sans',sans-serif">
+          <span>คลังสินค้า</span><span style="opacity:.5">/</span><span style="color:#2f6fde;font-weight:600">{{ pageTitleEn }}</span>
+        </div>
+        <div style="font-size:18px;font-weight:700;color:#16263b;line-height:1.2;margin-top:1px">{{ pageTitleTh }}</div>
+      </div>
+      <div style="display:flex;align-items:center;background:#f1f5fa;border:1px solid #e2e9f1;border-radius:10px;padding:8px 12px;gap:9px;width:240px;color:#8294aa">
+        <span style="font-size:14px">⌕</span>
+        <input placeholder="ค้นหา SKU, สินค้า, เอกสาร…" style="border:none;background:transparent;outline:none;font-size:13px;color:#16263b;width:100%"/>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;background:#f1f5fa;border:1px solid #e2e9f1;border-radius:10px;padding:8px 13px;color:#46596f;font-size:12.5px;font-family:'IBM Plex Mono',monospace;white-space:nowrap">
+        <span style="width:7px;height:7px;border-radius:50%;background:#19a55a;box-shadow:0 0 0 3px rgba(25,165,90,.18)"></span>{{ todayLabel }}
+      </div>
+      <button style="position:relative;width:40px;height:40px;border-radius:10px;border:1px solid #e2e9f1;background:#f1f5fa;cursor:pointer;font-size:16px;color:#46596f">⊙
+        <span style="position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#e0392b;border:2px solid #fff"></span>
+      </button>
+    </header>
+
+    <!-- CONTENT -->
+    <main ref="{{ contentRef }}" style="flex:1;overflow-y:auto;padding:24px 26px 40px 26px">
+
+      <!-- ===================== DASHBOARD ===================== -->
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <div style="animation:fadeUp .45s ease both">
+
+          <!-- KPI ROW -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+              <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;padding:17px 18px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);animation:popIn .5s ease both;animation-delay:{{ k.delay }};position:relative;overflow:hidden">
+                <div style="position:absolute;right:-12px;top:-12px;width:62px;height:62px;border-radius:14px;background:{{ k.accentBg }};opacity:.5"></div>
+                <div style="display:flex;align-items:center;gap:10px;position:relative">
+                  <div style="width:38px;height:38px;border-radius:10px;background:{{ k.accentBg }};color:{{ k.accentFg }};display:flex;align-items:center;justify-content:center;font-size:18px">{{ k.icon }}</div>
+                  <div style="font-size:11.5px;color:#7c8ea4;font-weight:500;line-height:1.25">{{ k.labelTh }}<br><span style="font-size:9.5px;color:#aab7c7;font-family:'IBM Plex Sans',sans-serif;letter-spacing:.3px">{{ k.labelEn }}</span></div>
+                </div>
+                <div style="font-size:27px;font-weight:700;color:#16263b;margin-top:13px;font-family:'IBM Plex Sans',sans-serif;letter-spacing:-.5px">{{ k.value }}</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+                  <span style="font-size:11.5px;font-weight:600;color:{{ k.deltaColor }};background:{{ k.deltaBg }};padding:1px 7px;border-radius:6px">{{ k.delta }}</span>
+                  <span style="font-size:11px;color:#9aa8b9">{{ k.sub }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- CHARTS ROW -->
+          <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:18px">
+            <!-- TREND -->
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;padding:18px 20px 14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);animation:fadeUp .5s ease both;animation-delay:.08s">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <div>
+                  <div style="font-weight:700;font-size:15px;color:#16263b">เคลื่อนไหวสินค้า 7 วันล่าสุด</div>
+                  <div style="font-size:11.5px;color:#90a1b6;font-family:'IBM Plex Sans',sans-serif">Stock movement · last 7 days</div>
+                </div>
+                <div style="display:flex;gap:14px">
+                  <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#46596f"><span style="width:11px;height:11px;border-radius:3px;background:#2f6fde"></span>รับเข้า</span>
+                  <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#46596f"><span style="width:11px;height:11px;border-radius:3px;background:#0aa6c9"></span>จ่ายออก</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 480 150" style="width:100%;height:172px;overflow:visible">
+                <line x1="0" y1="10" x2="480" y2="10" stroke="#eef2f7" stroke-width="1"></line>
+                <line x1="0" y1="50" x2="480" y2="50" stroke="#eef2f7" stroke-width="1"></line>
+                <line x1="0" y1="90" x2="480" y2="90" stroke="#eef2f7" stroke-width="1"></line>
+                <line x1="0" y1="130" x2="480" y2="130" stroke="#e6ecf3" stroke-width="1"></line>
+                <path d="{{ recvArea }}" fill="url(#gradR)" opacity=".5"></path>
+                <defs><linearGradient id="gradR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fde" stop-opacity=".22"></stop><stop offset="1" stop-color="#2f6fde" stop-opacity="0"></stop></linearGradient></defs>
+                <path d="{{ recvPath }}" fill="none" stroke="#2f6fde" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="{{ issPath }}" fill="none" stroke="#0aa6c9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <div style="display:flex;justify-content:space-between;margin-top:2px">
+                <sc-for list="{{ trendDays }}" as="d" hint-placeholder-count="7">
+                  <span style="font-size:10.5px;color:#9aa8b9;font-family:'IBM Plex Mono',monospace">{{ d }}</span>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- STATUS DONUT -->
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);animation:fadeUp .5s ease both;animation-delay:.14s">
+              <div style="font-weight:700;font-size:15px;color:#16263b">สถานะสต๊อก</div>
+              <div style="font-size:11.5px;color:#90a1b6;font-family:'IBM Plex Sans',sans-serif;margin-bottom:6px">Stock health · {{ skuCount }} SKU</div>
+              <div style="display:flex;align-items:center;gap:18px;margin-top:8px">
+                <div style="position:relative;width:120px;height:120px;flex:0 0 120px;animation:popIn .6s ease both;animation-delay:.2s">
+                  <div style="width:120px;height:120px;border-radius:50%;background:{{ donutStyle }}"></div>
+                  <div style="position:absolute;inset:18px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                    <div style="font-size:24px;font-weight:700;color:#16263b;line-height:1">{{ skuCount }}</div>
+                    <div style="font-size:10px;color:#90a1b6">รายการ</div>
+                  </div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:11px">
+                  <sc-for list="{{ donutSegs }}" as="s" hint-placeholder-count="3">
+                    <div style="display:flex;align-items:center;gap:9px">
+                      <span style="width:10px;height:10px;border-radius:3px;background:{{ s.color }}"></span>
+                      <span style="flex:1;font-size:12.5px;color:#46596f">{{ s.label }}</span>
+                      <span style="font-size:13px;font-weight:700;color:#16263b;font-family:'IBM Plex Mono',monospace">{{ s.count }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOW STOCK + RECENT -->
+          <div style="display:grid;grid-template-columns:1fr 1.45fr;gap:16px">
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);animation:fadeUp .5s ease both;animation-delay:.18s;overflow:hidden">
+              <div style="padding:15px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef2f7">
+                <div><div style="font-weight:700;font-size:15px;color:#16263b">⚠ แจ้งเตือนสต๊อกต่ำ</div><div style="font-size:11.5px;color:#90a1b6;font-family:'IBM Plex Sans',sans-serif">ต่ำกว่าจุดสั่งซื้อ</div></div>
+                <span style="background:#fdecec;color:#d0392b;font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;font-family:'IBM Plex Mono',monospace">{{ lowCount }}</span>
+              </div>
+              <div style="padding:6px 8px">
+                <sc-for list="{{ lowStock }}" as="l" hint-placeholder-count="3">
+                  <div onClick="{{ l.onClick }}" style="display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;cursor:pointer;transition:background .15s" style-hover="background:#f5f8fc">
+                    <div style="width:9px;height:34px;border-radius:5px;background:{{ l.color }}"></div>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:13px;font-weight:600;color:#16263b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ l.name }}</div>
+                      <div style="font-size:11px;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ l.sku }} · จุดสั่ง {{ l.reorder }}</div>
+                    </div>
+                    <div style="text-align:right">
+                      <div style="font-size:15px;font-weight:700;color:{{ l.color }};font-family:'IBM Plex Mono',monospace">{{ l.qty }}</div>
+                      <div style="font-size:10px;color:#aab7c7">{{ l.unit }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);animation:fadeUp .5s ease both;animation-delay:.22s;overflow:hidden">
+              <div style="padding:15px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef2f7">
+                <div><div style="font-weight:700;font-size:15px;color:#16263b">เคลื่อนไหวล่าสุด</div><div style="font-size:11.5px;color:#90a1b6;font-family:'IBM Plex Sans',sans-serif">Recent movements</div></div>
+                <button onClick="{{ goMovement }}" style="border:1px solid #e2e9f1;background:#f5f8fc;color:#2f6fde;font-size:12px;font-weight:600;padding:5px 12px;border-radius:8px;cursor:pointer">ดูทั้งหมด →</button>
+              </div>
+              <div style="padding:4px 6px">
+                <sc-for list="{{ recentMoves }}" as="m" hint-placeholder-count="5">
+                  <div style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;transition:background .15s" style-hover="background:#f5f8fc">
+                    <div style="width:30px;height:30px;border-radius:8px;background:{{ m.bg }};color:{{ m.fg }};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">{{ m.arrow }}</div>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:12.5px;font-weight:600;color:#16263b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</div>
+                      <div style="font-size:10.5px;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ m.ref }} · {{ m.loc }}</div>
+                    </div>
+                    <div style="font-size:13.5px;font-weight:700;color:{{ m.fg }};font-family:'IBM Plex Mono',monospace;white-space:nowrap">{{ m.qtyTxt }}</div>
+                    <div style="font-size:10.5px;color:#aab7c7;width:42px;text-align:right;font-family:'IBM Plex Mono',monospace">{{ m.date }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </sc-if>
+
+      <!-- ===================== RECEIPT ===================== -->
+      <sc-if value="{{ isReceipt }}" hint-placeholder-val="">
+        <div style="animation:fadeUp .45s ease both;display:grid;grid-template-columns:1.1fr 1.5fr;gap:18px;align-items:start">
+          <!-- form -->
+          <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+            <div style="padding:16px 20px;background:linear-gradient(120deg,#eaf2fe,#f3f8ff);border-bottom:1px solid #e6ecf3;display:flex;align-items:center;gap:12px">
+              <div style="width:40px;height:40px;border-radius:11px;background:#2f6fde;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 16px rgba(47,111,222,.35)">↓</div>
+              <div><div style="font-weight:700;font-size:16px;color:#16263b">บันทึกรับเข้า</div><div style="font-size:11.5px;color:#7088a3;font-family:'IBM Plex Mono',monospace">เลขที่ {{ grRef }}</div></div>
+            </div>
+            <div style="padding:18px 20px">
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">สินค้า <span style="color:#d0392b">*</span></label>
+              <select value="{{ rf.itemId }}" onChange="{{ onRfItem }}" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:13.5px;color:#16263b;background:#fff;margin-bottom:14px;outline:none;cursor:pointer">
+                <option value="">— เลือกสินค้า —</option>
+                <sc-for list="{{ itemOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
+              </select>
+
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">Location ปลายทาง <span style="color:#d0392b">*</span></label>
+              <select value="{{ rf.locId }}" onChange="{{ onRfLoc }}" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:13.5px;color:#16263b;background:#fff;margin-bottom:14px;outline:none;cursor:pointer">
+                <option value="">— เลือก Location —</option>
+                <sc-for list="{{ locOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
+              </select>
+
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">จำนวน <span style="color:#d0392b">*</span></label>
+              <input type="number" min="1" value="{{ rf.qty }}" onChange="{{ onRfQty }}" placeholder="0" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:15px;font-weight:600;color:#16263b;margin-bottom:14px;outline:none;font-family:'IBM Plex Mono',monospace"/>
+
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">หมายเหตุ / อ้างอิง</label>
+              <input value="{{ rf.note }}" onChange="{{ onRfNote }}" placeholder="เช่น PO-7782" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:13.5px;color:#16263b;margin-bottom:16px;outline:none"/>
+
+              <button onClick="{{ submitReceipt }}" style="width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(120deg,#2f6fde,#1f5fd0);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(47,111,222,.32);transition:transform .12s,box-shadow .2s;font-family:inherit" style-hover="transform:translateY(-1px);box-shadow:0 12px 26px rgba(47,111,222,.42)">✓ ยืนยันรับเข้า</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <!-- live preview -->
+            <div style="background:linear-gradient(120deg,#0c2138,#123251);border-radius:14px;padding:20px 22px;color:#cdd8e6;box-shadow:0 10px 30px rgba(12,33,56,.25);position:relative;overflow:hidden">
+              <div style="position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(47,111,222,.18)"></div>
+              <div style="font-size:12px;color:#8aa0bb;font-weight:600;letter-spacing:.4px;position:relative">ตรวจสอบยอดคงเหลืออัตโนมัติ · Live preview</div>
+              <div style="font-size:16px;font-weight:700;color:#fff;margin:7px 0 16px;position:relative">{{ rPrev.itemName }}</div>
+              <div style="display:flex;align-items:center;gap:16px;position:relative">
+                <div style="flex:1;text-align:center;background:rgba(255,255,255,.06);border-radius:12px;padding:14px 8px">
+                  <div style="font-size:11px;color:#8aa0bb">คงเหลือปัจจุบัน</div>
+                  <div style="font-size:26px;font-weight:700;color:#cdd8e6;font-family:'IBM Plex Mono',monospace">{{ rPrev.curr }}</div>
+                  <div style="font-size:10.5px;color:#7088a3">{{ rPrev.locName }}</div>
+                </div>
+                <div style="font-size:22px;color:#2f6fde;font-weight:700">+{{ rPrev.add }}<div style="font-size:18px;text-align:center">→</div></div>
+                <div style="flex:1;text-align:center;background:rgba(47,111,222,.18);border:1px solid rgba(47,111,222,.4);border-radius:12px;padding:14px 8px">
+                  <div style="font-size:11px;color:#9bc0f5">หลังรับเข้า</div>
+                  <div style="font-size:26px;font-weight:700;color:#fff;font-family:'IBM Plex Mono',monospace">{{ rPrev.next }}</div>
+                  <div style="font-size:10.5px;color:#9bc0f5">{{ rPrev.unit }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- recent receipts -->
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+              <div style="padding:14px 18px;border-bottom:1px solid #eef2f7;font-weight:700;font-size:14.5px;color:#16263b">รายการรับเข้าล่าสุด</div>
+              <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+                <thead><tr style="background:#f7f9fc;color:#8294aa;text-align:left;font-size:11px;font-weight:600">
+                  <th style="padding:9px 18px">เอกสาร</th><th style="padding:9px 8px">สินค้า</th><th style="padding:9px 8px">Location</th><th style="padding:9px 8px;text-align:right">จำนวน</th><th style="padding:9px 18px;text-align:right">วันที่</th>
+                </tr></thead>
+                <tbody><sc-for list="{{ recentReceipts }}" as="r" hint-placeholder-count="6">
+                  <tr style="border-top:1px solid #f0f4f9" style-hover="background:#f7f9fc">
+                    <td style="padding:10px 18px;font-family:'IBM Plex Mono',monospace;color:#2f6fde;font-weight:600">{{ r.ref }}</td>
+                    <td style="padding:10px 8px;color:#16263b;font-weight:500">{{ r.name }}</td>
+                    <td style="padding:10px 8px;color:#46596f"><span style="background:#eef2f7;padding:2px 7px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px">{{ r.loc }}</span></td>
+                    <td style="padding:10px 8px;text-align:right;font-weight:700;color:#19a55a;font-family:'IBM Plex Mono',monospace">+{{ r.qty }}</td>
+                    <td style="padding:10px 18px;text-align:right;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ r.date }}</td>
+                  </tr>
+                </sc-for></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===================== ISSUE ===================== -->
+      <sc-if value="{{ isIssue }}" hint-placeholder-val="">
+        <div style="animation:fadeUp .45s ease both;display:grid;grid-template-columns:1.1fr 1.5fr;gap:18px;align-items:start">
+          <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+            <div style="padding:16px 20px;background:linear-gradient(120deg,#fdeeec,#fff4f2);border-bottom:1px solid #f3dcd7;display:flex;align-items:center;gap:12px">
+              <div style="width:40px;height:40px;border-radius:11px;background:#e0573e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 16px rgba(224,87,62,.35)">↑</div>
+              <div><div style="font-weight:700;font-size:16px;color:#16263b">บันทึกจ่ายออก</div><div style="font-size:11.5px;color:#a3746c;font-family:'IBM Plex Mono',monospace">เลขที่ {{ giRef }}</div></div>
+            </div>
+            <div style="padding:18px 20px">
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">สินค้า <span style="color:#d0392b">*</span></label>
+              <select value="{{ gf.itemId }}" onChange="{{ onGfItem }}" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:13.5px;color:#16263b;background:#fff;margin-bottom:14px;outline:none;cursor:pointer">
+                <option value="">— เลือกสินค้า —</option>
+                <sc-for list="{{ itemOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
+              </select>
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">Location ต้นทาง <span style="color:#d0392b">*</span></label>
+              <select value="{{ gf.locId }}" onChange="{{ onGfLoc }}" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:13.5px;color:#16263b;background:#fff;margin-bottom:14px;outline:none;cursor:pointer">
+                <option value="">— เลือก Location —</option>
+                <sc-for list="{{ gfLocOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
+              </select>
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">จำนวน <span style="color:#d0392b">*</span></label>
+              <input type="number" min="1" value="{{ gf.qty }}" onChange="{{ onGfQty }}" placeholder="0" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:15px;font-weight:600;color:#16263b;margin-bottom:14px;outline:none;font-family:'IBM Plex Mono',monospace"/>
+              <label style="font-size:12px;font-weight:600;color:#46596f;display:block;margin-bottom:6px">หมายเหตุ / อ้างอิง</label>
+              <input value="{{ gf.note }}" onChange="{{ onGfNote }}" placeholder="เช่น SO-5522" style="width:100%;padding:11px 12px;border:1px solid #d8e1ec;border-radius:10px;font-size:13.5px;color:#16263b;margin-bottom:16px;outline:none"/>
+              <button onClick="{{ submitIssue }}" style="width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(120deg,#e0573e,#d0432b);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(224,87,62,.32);transition:transform .12s,box-shadow .2s;font-family:inherit" style-hover="transform:translateY(-1px);box-shadow:0 12px 26px rgba(224,87,62,.42)">✓ ยืนยันจ่ายออก</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:linear-gradient(120deg,#0c2138,#123251);border-radius:14px;padding:20px 22px;color:#cdd8e6;box-shadow:0 10px 30px rgba(12,33,56,.25);position:relative;overflow:hidden">
+              <div style="position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(224,87,62,.18)"></div>
+              <div style="font-size:12px;color:#8aa0bb;font-weight:600;letter-spacing:.4px;position:relative">ตรวจสอบยอดคงเหลืออัตโนมัติ · Live preview</div>
+              <div style="font-size:16px;font-weight:700;color:#fff;margin:7px 0 16px;position:relative">{{ gPrev.itemName }}</div>
+              <div style="display:flex;align-items:center;gap:16px;position:relative">
+                <div style="flex:1;text-align:center;background:rgba(255,255,255,.06);border-radius:12px;padding:14px 8px">
+                  <div style="font-size:11px;color:#8aa0bb">คงเหลือปัจจุบัน</div>
+                  <div style="font-size:26px;font-weight:700;color:#cdd8e6;font-family:'IBM Plex Mono',monospace">{{ gPrev.curr }}</div>
+                  <div style="font-size:10.5px;color:#7088a3">{{ gPrev.locName }}</div>
+                </div>
+                <div style="font-size:22px;color:#e0573e;font-weight:700">−{{ gPrev.sub }}<div style="font-size:18px;text-align:center">→</div></div>
+                <div style="flex:1;text-align:center;background:{{ gPrev.boxBg }};border:1px solid {{ gPrev.boxBorder }};border-radius:12px;padding:14px 8px">
+                  <div style="font-size:11px;color:{{ gPrev.nextLabelColor }}">หลังจ่ายออก</div>
+                  <div style="font-size:26px;font-weight:700;color:{{ gPrev.nextColor }};font-family:'IBM Plex Mono',monospace">{{ gPrev.next }}</div>
+                  <div style="font-size:10.5px;color:{{ gPrev.nextLabelColor }}">{{ gPrev.unit }}</div>
+                </div>
+              </div>
+              <sc-if value="{{ gPrev.warn }}" hint-placeholder-val="">
+                <div style="margin-top:14px;background:rgba(224,87,62,.16);border:1px solid rgba(224,87,62,.4);border-radius:10px;padding:9px 12px;font-size:12px;color:#ffb9a8;position:relative">⚠ จำนวนเกินยอดคงเหลือใน Location นี้</div>
+              </sc-if>
+            </div>
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+              <div style="padding:14px 18px;border-bottom:1px solid #eef2f7;font-weight:700;font-size:14.5px;color:#16263b">รายการจ่ายออกล่าสุด</div>
+              <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+                <thead><tr style="background:#f7f9fc;color:#8294aa;text-align:left;font-size:11px;font-weight:600">
+                  <th style="padding:9px 18px">เอกสาร</th><th style="padding:9px 8px">สินค้า</th><th style="padding:9px 8px">Location</th><th style="padding:9px 8px;text-align:right">จำนวน</th><th style="padding:9px 18px;text-align:right">วันที่</th>
+                </tr></thead>
+                <tbody><sc-for list="{{ recentIssues }}" as="r" hint-placeholder-count="6">
+                  <tr style="border-top:1px solid #f0f4f9" style-hover="background:#f7f9fc">
+                    <td style="padding:10px 18px;font-family:'IBM Plex Mono',monospace;color:#e0573e;font-weight:600">{{ r.ref }}</td>
+                    <td style="padding:10px 8px;color:#16263b;font-weight:500">{{ r.name }}</td>
+                    <td style="padding:10px 8px;color:#46596f"><span style="background:#eef2f7;padding:2px 7px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px">{{ r.loc }}</span></td>
+                    <td style="padding:10px 8px;text-align:right;font-weight:700;color:#e0573e;font-family:'IBM Plex Mono',monospace">−{{ r.qty }}</td>
+                    <td style="padding:10px 18px;text-align:right;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ r.date }}</td>
+                  </tr>
+                </sc-for></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===================== ITEMS ===================== -->
+      <sc-if value="{{ isItems }}" hint-placeholder-val="">
+        <div style="animation:fadeUp .45s ease both;display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start">
+          <!-- list -->
+          <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+            <div style="padding:14px 16px;border-bottom:1px solid #eef2f7">
+              <div style="display:flex;align-items:center;background:#f1f5fa;border:1px solid #e2e9f1;border-radius:9px;padding:8px 11px;gap:8px;color:#8294aa">
+                <span style="font-size:13px">⌕</span>
+                <input value="{{ itemSearch }}" onChange="{{ onItemSearch }}" placeholder="ค้นหาสินค้า / SKU" style="border:none;background:transparent;outline:none;font-size:13px;color:#16263b;width:100%"/>
+              </div>
+            </div>
+            <div style="max-height:560px;overflow-y:auto;padding:6px">
+              <sc-for list="{{ itemRows }}" as="it" hint-placeholder-count="8">
+                <div onClick="{{ it.onClick }}" style="display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;cursor:pointer;margin-bottom:2px;transition:background .15s;background:{{ it.rowBg }};border:1px solid {{ it.rowBorder }}">
+                  <div style="width:8px;height:36px;border-radius:5px;background:{{ it.statusColor }}"></div>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:7px">
+                      <div style="font-size:13px;font-weight:600;color:#16263b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ it.name }}</div>
+                      <span style="flex:0 0 auto;background:{{ it.condBg }};color:{{ it.condColor }};font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:5px">{{ it.condLabel }}</span>
+                    </div>
+                    <div style="font-size:10.5px;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ it.sku }} · {{ it.cat }}</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div style="font-size:14px;font-weight:700;color:#16263b;font-family:'IBM Plex Mono',monospace">{{ it.qty }}</div>
+                    <div style="font-size:10px;color:#aab7c7">{{ it.unit }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- detail -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+              <div style="padding:20px 22px;display:flex;align-items:flex-start;gap:18px;border-bottom:1px solid #eef2f7">
+                <div style="width:74px;height:74px;border-radius:14px;background:repeating-linear-gradient(135deg,#eef3f9,#eef3f9 7px,#e4ebf4 7px,#e4ebf4 14px);display:flex;align-items:center;justify-content:center;flex:0 0 74px;color:#9fb0c4;font-size:10px;text-align:center;font-family:'IBM Plex Mono',monospace;line-height:1.3">รูป<br>สินค้า</div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <div style="font-size:19px;font-weight:700;color:#16263b">{{ sel.name }}</div>
+                    <span style="background:{{ sel.statusBg }};color:{{ sel.statusColor }};font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:8px">{{ sel.statusLabel }}</span>
+                    <span style="background:{{ sel.condBg }};color:{{ sel.condColor }};font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:8px">{{ sel.condLabel }}</span>
+                  </div>
+                  <div style="font-size:12.5px;color:#90a1b6;margin-top:2px;font-family:'IBM Plex Mono',monospace">{{ sel.sku }} · {{ sel.en }}</div>
+                  <div style="display:flex;gap:8px;margin-top:11px">
+                    <button onClick="{{ goReceipt }}" style="border:1px solid #cfe0f8;background:#eef5ff;color:#2f6fde;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer">↓ รับเข้า</button>
+                    <button onClick="{{ goIssue }}" style="border:1px solid #f5d6cd;background:#fef1ee;color:#e0573e;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer">↑ จ่ายออก</button>
+                  </div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr)">
+                <sc-for list="{{ selStats }}" as="s" hint-placeholder-count="4">
+                  <div style="padding:16px 20px;border-right:1px solid #eef2f7">
+                    <div style="font-size:11px;color:#90a1b6">{{ s.label }}</div>
+                    <div style="font-size:21px;font-weight:700;color:{{ s.color }};margin-top:3px;font-family:'IBM Plex Mono',monospace">{{ s.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+              <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+                <div style="padding:14px 18px;border-bottom:1px solid #eef2f7;font-weight:700;font-size:14px;color:#16263b">คงเหลือแยกตาม Location</div>
+                <div style="padding:10px 16px 14px">
+                  <sc-for list="{{ selByLoc }}" as="b" hint-placeholder-count="3">
+                    <div style="padding:9px 0">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                        <span style="font-size:12.5px;color:#46596f"><span style="background:#eef2f7;padding:2px 7px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;margin-right:6px">{{ b.code }}</span>{{ b.name }}</span>
+                        <span style="font-size:13.5px;font-weight:700;color:#16263b;font-family:'IBM Plex Mono',monospace">{{ b.qty }}</span>
+                      </div>
+                      <div style="height:7px;background:#eef2f7;border-radius:5px;overflow:hidden"><div style="height:100%;width:{{ b.pct }}%;background:linear-gradient(90deg,#2f6fde,#0aa6c9);border-radius:5px"></div></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+                <div style="padding:14px 18px;border-bottom:1px solid #eef2f7;font-weight:700;font-size:14px;color:#16263b">ประวัติเคลื่อนไหว</div>
+                <div style="max-height:240px;overflow-y:auto;padding:4px 8px">
+                  <sc-for list="{{ selHistory }}" as="h" hint-placeholder-count="5">
+                    <div style="display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:8px" style-hover="background:#f7f9fc">
+                      <div style="width:26px;height:26px;border-radius:7px;background:{{ h.bg }};color:{{ h.fg }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{{ h.arrow }}</div>
+                      <div style="flex:1;min-width:0">
+                        <div style="font-size:12px;font-weight:600;color:#16263b">{{ h.ref }}</div>
+                        <div style="font-size:10.5px;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ h.loc }} · {{ h.date }}</div>
+                      </div>
+                      <div style="font-size:13px;font-weight:700;color:{{ h.fg }};font-family:'IBM Plex Mono',monospace">{{ h.qtyTxt }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===================== LOCATIONS ===================== -->
+      <sc-if value="{{ isLocations }}" hint-placeholder-val="">
+        <div style="animation:fadeUp .45s ease both;display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <div><div style="font-weight:700;font-size:16px;color:#16263b">ผังคลังสินค้า</div><div style="font-size:12px;color:#90a1b6">คลิกที่ตำแหน่งเพื่อดูสินค้าที่จัดเก็บ · พื้นที่ใช้งานอัปเดตอัตโนมัติ</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+              <sc-for list="{{ locCards }}" as="L" hint-placeholder-count="6">
+                <div onClick="{{ L.onClick }}" style="background:#fff;border:1.5px solid {{ L.border }};border-radius:14px;padding:16px;cursor:pointer;box-shadow:0 1px 2px rgba(16,38,63,.04),0 8px 22px rgba(16,38,63,.05);transition:transform .15s,box-shadow .2s;animation:popIn .45s ease both;animation-delay:{{ L.delay }}" style-hover="transform:translateY(-3px);box-shadow:0 14px 30px rgba(16,38,63,.12)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:15px;color:#16263b;background:#eef2f7;padding:3px 10px;border-radius:8px">{{ L.code }}</span>
+                    <span style="font-size:11px;color:#90a1b6">{{ L.zone }}</span>
+                  </div>
+                  <div style="font-size:13px;font-weight:600;color:#16263b;margin-bottom:3px">{{ L.name }}</div>
+                  <div style="font-size:11px;color:#90a1b6;margin-bottom:12px">{{ L.skuCount }} SKU</div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+                    <span style="font-size:22px;font-weight:700;color:#16263b;font-family:'IBM Plex Mono',monospace">{{ L.qty }}</span>
+                    <span style="font-size:11.5px;font-weight:600;color:{{ L.fillColor }}">{{ L.fillPct }}%</span>
+                  </div>
+                  <div style="height:8px;background:#eef2f7;border-radius:5px;overflow:hidden"><div style="height:100%;width:{{ L.fillPct }}%;background:{{ L.fillColor }};border-radius:5px"></div></div>
+                  <div style="font-size:10px;color:#aab7c7;margin-top:5px;text-align:right;font-family:'IBM Plex Mono',monospace">/ {{ L.cap }} ชิ้น</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden;position:sticky;top:0">
+            <div style="padding:18px 20px;background:linear-gradient(120deg,#0c2138,#123251);color:#fff">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700">{{ selLoc.code }}</div>
+              <div style="font-size:13px;color:#9fb4cd;margin-top:2px">{{ selLoc.name }} · {{ selLoc.zone }}</div>
+              <div style="display:flex;gap:18px;margin-top:14px">
+                <div><div style="font-size:10.5px;color:#8aa0bb">คงเหลือ</div><div style="font-size:18px;font-weight:700;font-family:'IBM Plex Mono',monospace">{{ selLoc.qty }}</div></div>
+                <div><div style="font-size:10.5px;color:#8aa0bb">ความจุ</div><div style="font-size:18px;font-weight:700;font-family:'IBM Plex Mono',monospace">{{ selLoc.fillPct }}%</div></div>
+                <div><div style="font-size:10.5px;color:#8aa0bb">SKU</div><div style="font-size:18px;font-weight:700;font-family:'IBM Plex Mono',monospace">{{ selLoc.skuCount }}</div></div>
+              </div>
+            </div>
+            <div style="padding:8px 10px;max-height:430px;overflow-y:auto">
+              <sc-for list="{{ selLocItems }}" as="it" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:11px;padding:10px 10px;border-radius:9px" style-hover="background:#f7f9fc">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:12.5px;font-weight:600;color:#16263b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ it.name }}</div>
+                    <div style="font-size:10.5px;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ it.sku }}</div>
+                    <div style="height:5px;background:#eef2f7;border-radius:4px;margin-top:5px;overflow:hidden"><div style="height:100%;width:{{ it.pct }}%;background:#2f6fde;border-radius:4px"></div></div>
+                  </div>
+                  <div style="text-align:right"><div style="font-size:14px;font-weight:700;color:#16263b;font-family:'IBM Plex Mono',monospace">{{ it.qty }}</div><div style="font-size:10px;color:#aab7c7">{{ it.unit }}</div></div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ selLocEmpty }}" hint-placeholder-val="">
+                <div style="padding:34px 16px;text-align:center;color:#aab7c7;font-size:12.5px">ไม่มีสินค้าจัดเก็บในตำแหน่งนี้</div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===================== STOCK REPORT ===================== -->
+      <sc-if value="{{ isStock }}" hint-placeholder-val="">
+        <div style="animation:fadeUp .45s ease both">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+            <div style="display:flex;gap:7px">
+              <sc-for list="{{ catChips }}" as="c" hint-placeholder-count="3">
+                <button onClick="{{ c.onClick }}" style="border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font-size:12.5px;font-weight:600;padding:8px 15px;border-radius:9px;cursor:pointer;font-family:inherit">{{ c.label }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:16px">
+              <div style="text-align:right"><div style="font-size:11px;color:#90a1b6">มูลค่าสต๊อกรวม</div><div style="font-size:18px;font-weight:700;color:#16263b;font-family:'IBM Plex Mono',monospace">{{ stockTotalValue }}</div></div>
+              <button style="border:1px solid #cfe0f8;background:#eef5ff;color:#2f6fde;font-size:12.5px;font-weight:600;padding:8px 15px;border-radius:9px;cursor:pointer;align-self:center">⭳ ส่งออก Excel</button>
+            </div>
+          </div>
+          <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead><tr style="background:#f7f9fc;color:#8294aa;text-align:left;font-size:11.5px;font-weight:600">
+                <th style="padding:12px 18px">SKU</th><th style="padding:12px 8px">สินค้า</th><th style="padding:12px 8px">หมวด</th>
+                <th style="padding:12px 8px;text-align:right">จุดสั่งซื้อ</th><th style="padding:12px 8px;text-align:right">คงเหลือ</th>
+                <th style="padding:12px 8px">ระดับสต๊อก</th><th style="padding:12px 8px;text-align:right">มูลค่า</th><th style="padding:12px 18px;text-align:center">สถานะ</th>
+              </tr></thead>
+              <tbody><sc-for list="{{ stockRows }}" as="r" hint-placeholder-count="10">
+                <tr style="border-top:1px solid #f0f4f9" style-hover="background:#f7f9fc">
+                  <td style="padding:11px 18px;font-family:'IBM Plex Mono',monospace;color:#2f6fde;font-weight:600">{{ r.sku }}</td>
+                  <td style="padding:11px 8px;color:#16263b;font-weight:500">{{ r.name }}</td>
+                  <td style="padding:11px 8px;color:#7088a3;font-size:12px">{{ r.cat }}</td>
+                  <td style="padding:11px 8px;text-align:right;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ r.reorder }}</td>
+                  <td style="padding:11px 8px;text-align:right;font-weight:700;color:#16263b;font-family:'IBM Plex Mono',monospace">{{ r.qty }}</td>
+                  <td style="padding:11px 8px;width:140px"><div style="height:7px;background:#eef2f7;border-radius:5px;overflow:hidden"><div style="height:100%;width:{{ r.barPct }}%;background:{{ r.statusColor }};border-radius:5px"></div></div></td>
+                  <td style="padding:11px 8px;text-align:right;color:#46596f;font-family:'IBM Plex Mono',monospace">{{ r.value }}</td>
+                  <td style="padding:11px 18px;text-align:center"><span style="background:{{ r.statusBg }};color:{{ r.statusColor }};font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;white-space:nowrap">{{ r.statusLabel }}</span></td>
+                </tr>
+              </sc-for></tbody>
+              <tfoot><tr style="background:#0c2138;color:#fff;font-weight:700">
+                <td style="padding:13px 18px" colspan="4">รวม {{ stockCountTxt }} รายการ</td>
+                <td style="padding:13px 8px;text-align:right;font-family:'IBM Plex Mono',monospace">{{ stockQtyTxt }}</td>
+                <td></td>
+                <td style="padding:13px 8px;text-align:right;font-family:'IBM Plex Mono',monospace">{{ stockTotalValue }}</td>
+                <td></td>
+              </tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===================== MOVEMENT REPORT ===================== -->
+      <sc-if value="{{ isMovement }}" hint-placeholder-val="">
+        <div style="animation:fadeUp .45s ease both">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px">
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 8px 22px rgba(16,38,63,.05);display:flex;align-items:center;gap:13px;animation:popIn .45s ease both">
+              <div style="width:42px;height:42px;border-radius:11px;background:#e8f6ed;color:#19a55a;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700">↓</div>
+              <div><div style="font-size:11.5px;color:#90a1b6">รับเข้ารวม</div><div style="font-size:22px;font-weight:700;color:#19a55a;font-family:'IBM Plex Mono',monospace">{{ sumIn }}</div></div>
+            </div>
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 8px 22px rgba(16,38,63,.05);display:flex;align-items:center;gap:13px;animation:popIn .45s ease both;animation-delay:.06s">
+              <div style="width:42px;height:42px;border-radius:11px;background:#fdeeec;color:#e0573e;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700">↑</div>
+              <div><div style="font-size:11.5px;color:#90a1b6">จ่ายออกรวม</div><div style="font-size:22px;font-weight:700;color:#e0573e;font-family:'IBM Plex Mono',monospace">{{ sumOut }}</div></div>
+            </div>
+            <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 8px 22px rgba(16,38,63,.05);display:flex;align-items:center;gap:13px;animation:popIn .45s ease both;animation-delay:.12s">
+              <div style="width:42px;height:42px;border-radius:11px;background:#eef5ff;color:#2f6fde;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700">⇅</div>
+              <div><div style="font-size:11.5px;color:#90a1b6">{{ movCountTxt }} รายการ</div><div style="font-size:22px;font-weight:700;color:#2f6fde;font-family:'IBM Plex Mono',monospace">{{ sumNet }}</div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+            <div style="display:flex;gap:6px">
+              <sc-for list="{{ movChips }}" as="c" hint-placeholder-count="3">
+                <button onClick="{{ c.onClick }}" style="border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font-size:12.5px;font-weight:600;padding:8px 15px;border-radius:9px;cursor:pointer;font-family:inherit">{{ c.label }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:center;background:#fff;border:1px solid #e2e9f1;border-radius:9px;padding:8px 11px;gap:8px;color:#8294aa;flex:1;max-width:300px">
+              <span style="font-size:13px">⌕</span>
+              <input value="{{ movSearch }}" onChange="{{ onMovSearch }}" placeholder="ค้นหาเอกสาร / สินค้า / Location" style="border:none;background:transparent;outline:none;font-size:13px;color:#16263b;width:100%"/>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid #e6ecf3;border-radius:14px;box-shadow:0 1px 2px rgba(16,38,63,.04),0 10px 26px rgba(16,38,63,.045);overflow:hidden">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead><tr style="background:#f7f9fc;color:#8294aa;text-align:left;font-size:11.5px;font-weight:600">
+                <th style="padding:12px 18px">วันที่</th><th style="padding:12px 8px">เอกสาร</th><th style="padding:12px 8px">ประเภท</th>
+                <th style="padding:12px 8px">สินค้า</th><th style="padding:12px 8px">Location</th><th style="padding:12px 8px;text-align:right">จำนวน</th><th style="padding:12px 18px">โดย</th>
+              </tr></thead>
+              <tbody><sc-for list="{{ movRows }}" as="m" hint-placeholder-count="12">
+                <tr style="border-top:1px solid #f0f4f9" style-hover="background:#f7f9fc">
+                  <td style="padding:11px 18px;color:#90a1b6;font-family:'IBM Plex Mono',monospace">{{ m.date }}</td>
+                  <td style="padding:11px 8px;font-family:'IBM Plex Mono',monospace;color:#16263b;font-weight:600">{{ m.ref }}</td>
+                  <td style="padding:11px 8px"><span style="background:{{ m.bg }};color:{{ m.fg }};font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;white-space:nowrap">{{ m.typeLabel }}</span></td>
+                  <td style="padding:11px 8px;color:#16263b;font-weight:500">{{ m.name }}</td>
+                  <td style="padding:11px 8px"><span style="background:#eef2f7;padding:2px 7px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#46596f">{{ m.loc }}</span></td>
+                  <td style="padding:11px 8px;text-align:right;font-weight:700;color:{{ m.fg }};font-family:'IBM Plex Mono',monospace">{{ m.qtyTxt }}</td>
+                  <td style="padding:11px 18px;color:#46596f">{{ m.by }}</td>
+                </tr>
+              </sc-for></tbody>
+            </table>
+          </div>
+        </div>
+      </sc-if>
+
+    </main>
+  </div>
+
+  <!-- ============ TOASTS ============ -->
+  <div style="position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:10px;z-index:50">
+    <sc-for list="{{ toasts }}" as="t" hint-placeholder-count="0">
+      <div onClick="{{ t.onClose }}" style="display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #e6ecf3;border-left:4px solid {{ t.accent }};border-radius:12px;padding:13px 16px;box-shadow:0 12px 32px rgba(16,38,63,.18);min-width:280px;cursor:pointer;animation:toastIn .35s ease both">
+        <div style="width:30px;height:30px;border-radius:9px;background:{{ t.bg }};color:{{ t.accent }};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">{{ t.icon }}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600;color:#16263b">{{ t.title }}</div><div style="font-size:11.5px;color:#90a1b6">{{ t.msg }}</div></div>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    page: 'dashboard',
+    selItemId: 'SKU-2002',
+    selLocId: 'C-01',
+    rf: { itemId:'', locId:'', qty:'', note:'' },
+    gf: { itemId:'', locId:'', qty:'', note:'' },
+    movFilter: 'all',
+    movSearch: '',
+    itemSearch: '',
+    stockCat: 'all',
+    toasts: [],
+    grC: 1044,
+    giC: 2086,
+    countT: 1,
+    items: [
+      { id:'SKU-1001', name:'สายชาร์จ USB-C', en:'USB-C Cable 1.5m', cat:'อุปกรณ์เสริม', unit:'ชิ้น', cost:45, reorder:100, condition:'new' },
+      { id:'SKU-1002', name:'หูฟังบลูทูธ', en:'Bluetooth Headphone', cat:'อุปกรณ์เสริม', unit:'ชิ้น', cost:320, reorder:40, condition:'new' },
+      { id:'SKU-1003', name:'พาวเวอร์แบงค์ 10000mAh', en:'Power Bank 10000mAh', cat:'อุปกรณ์เสริม', unit:'ชิ้น', cost:280, reorder:50, condition:'new' },
+      { id:'SKU-2001', name:'เมาส์ไร้สาย', en:'Wireless Mouse', cat:'อุปกรณ์คอม', unit:'ชิ้น', cost:190, reorder:60, condition:'used' },
+      { id:'SKU-2002', name:'คีย์บอร์ดเกมมิ่ง', en:'Gaming Keyboard', cat:'อุปกรณ์คอม', unit:'ชิ้น', cost:450, reorder:30, condition:'new' },
+      { id:'SKU-2003', name:'เว็บแคม HD', en:'Webcam 1080p', cat:'อุปกรณ์คอม', unit:'ชิ้น', cost:690, reorder:25, condition:'used' },
+      { id:'SKU-3001', name:'ฟิล์มกันรอย', en:'Screen Protector', cat:'อุปกรณ์เสริม', unit:'ชิ้น', cost:25, reorder:200, condition:'new' },
+      { id:'SKU-3002', name:'เคสมือถือ', en:'Phone Case', cat:'อุปกรณ์เสริม', unit:'ชิ้น', cost:60, reorder:150, condition:'new' },
+      { id:'SKU-4001', name:'อะแดปเตอร์ 65W', en:'GaN Adapter 65W', cat:'อุปกรณ์เสริม', unit:'ชิ้น', cost:250, reorder:40, condition:'new' },
+      { id:'SKU-4002', name:'USB Hub 7 พอร์ต', en:'USB Hub 7-port', cat:'อุปกรณ์คอม', unit:'ชิ้น', cost:350, reorder:35, condition:'used' },
+    ],
+    locations: [
+      { id:'A-01', name:'แร็ค A ชั้น 1', zone:'โซน A', cap:1200 },
+      { id:'A-02', name:'แร็ค A ชั้น 2', zone:'โซน A', cap:1200 },
+      { id:'B-01', name:'แร็ค B ชั้น 1', zone:'โซน B', cap:900 },
+      { id:'B-02', name:'แร็ค B ชั้น 2', zone:'โซน B', cap:900 },
+      { id:'C-01', name:'พื้นที่หยิบสินค้า', zone:'โซน C', cap:1000 },
+      { id:'RET', name:'พื้นที่รับคืน / QC', zone:'รับคืน', cap:400 },
+    ],
+    movements: [
+      { id:1, ref:'GR-1043', type:'receipt', itemId:'SKU-2001', qty:80, locId:'C-01', by:'วิชัย', note:'เติมพื้นที่หยิบ', date:'2026-06-30' },
+      { id:2, ref:'GR-1042', type:'receipt', itemId:'SKU-1001', qty:150, locId:'A-02', by:'สมชาย', note:'โอนเข้าโซน A2', date:'2026-06-30' },
+      { id:3, ref:'GI-2085', type:'issue', itemId:'SKU-1001', qty:180, locId:'A-01', by:'ปนัดดา', note:'SO-5521', date:'2026-06-29' },
+      { id:4, ref:'GR-1041', type:'receipt', itemId:'SKU-1001', qty:600, locId:'A-01', by:'สมชาย', note:'PO-7781', date:'2026-06-29' },
+      { id:5, ref:'GI-2084', type:'issue', itemId:'SKU-2001', qty:60, locId:'B-01', by:'ปนัดดา', note:'SO-5520', date:'2026-06-29' },
+      { id:6, ref:'GR-1040', type:'receipt', itemId:'SKU-1002', qty:260, locId:'A-02', by:'สมชาย', note:'PO-7780', date:'2026-06-29' },
+      { id:7, ref:'GI-2083', type:'issue', itemId:'SKU-3001', qty:650, locId:'C-01', by:'ปนัดดา', note:'SO-5519', date:'2026-06-28' },
+      { id:8, ref:'GR-1039', type:'receipt', itemId:'SKU-2002', qty:140, locId:'B-01', by:'อรอุมา', note:'PO-7779', date:'2026-06-28' },
+      { id:9, ref:'GI-2082', type:'issue', itemId:'SKU-1002', qty:95, locId:'A-02', by:'ปนัดดา', note:'SO-5518', date:'2026-06-28' },
+      { id:10, ref:'GR-1038', type:'receipt', itemId:'SKU-2001', qty:200, locId:'B-01', by:'อรอุมา', note:'PO-7778', date:'2026-06-28' },
+      { id:11, ref:'GI-2081', type:'issue', itemId:'SKU-2002', qty:72, locId:'B-01', by:'ธนา', note:'SO-5517', date:'2026-06-27' },
+      { id:12, ref:'GR-1037', type:'receipt', itemId:'SKU-1003', qty:320, locId:'A-02', by:'สมชาย', note:'PO-7776', date:'2026-06-27' },
+      { id:13, ref:'GI-2080', type:'issue', itemId:'SKU-3002', qty:380, locId:'C-01', by:'ธนา', note:'SO-5516', date:'2026-06-27' },
+      { id:14, ref:'GR-1036', type:'receipt', itemId:'SKU-3001', qty:1100, locId:'C-01', by:'วิชัย', note:'PO-7775', date:'2026-06-27' },
+      { id:15, ref:'GI-2079', type:'issue', itemId:'SKU-2003', qty:50, locId:'B-02', by:'ธนา', note:'SO-5515', date:'2026-06-26' },
+      { id:16, ref:'GR-1035', type:'receipt', itemId:'SKU-3002', qty:620, locId:'C-01', by:'วิชัย', note:'PO-7774', date:'2026-06-26' },
+      { id:17, ref:'GI-2078', type:'issue', itemId:'SKU-1003', qty:110, locId:'A-02', by:'ปนัดดา', note:'SO-5514', date:'2026-06-26' },
+      { id:18, ref:'GR-1034', type:'receipt', itemId:'SKU-2003', qty:60, locId:'B-02', by:'อรอุมา', note:'PO-7772', date:'2026-06-26' },
+      { id:19, ref:'GI-2077', type:'issue', itemId:'SKU-4002', qty:68, locId:'B-02', by:'ธนา', note:'SO-5513', date:'2026-06-25' },
+      { id:20, ref:'GR-1033', type:'receipt', itemId:'SKU-4001', qty:130, locId:'A-01', by:'สมชาย', note:'PO-7771', date:'2026-06-25' },
+      { id:21, ref:'GR-1032', type:'receipt', itemId:'SKU-4002', qty:95, locId:'B-02', by:'อรอุมา', note:'PO-7770', date:'2026-06-25' },
+      { id:22, ref:'GI-2076', type:'issue', itemId:'SKU-4001', qty:95, locId:'A-01', by:'ปนัดดา', note:'SO-5512', date:'2026-06-24' },
+    ],
+  };
+
+  TODAY = '2026-06-30';
+  _tid = 0;
+  _mid = 100;
+  contentRef = React.createRef();
+
+  navTo = (p) => {
+    this.setState({ page: p });
+    if (this.contentRef.current) this.contentRef.current.scrollTop = 0;
+  };
+
+  toast = (title, msg, kind) => {
+    const id = ++this._tid;
+    this.setState(s => ({ toasts: [...s.toasts, { id, title, msg, kind }] }));
+    setTimeout(() => this.closeToast(id), 3600);
+  };
+  closeToast = (id) => this.setState(s => ({ toasts: s.toasts.filter(t => t.id !== id) }));
+
+  fmt = (n) => Math.round(n).toLocaleString('en-US');
+  baht = (n) => '฿' + this.fmt(n);
+  fdate = (iso) => { const p = iso.split('-'); return p[2] + '/' + p[1]; };
+
+  itemById = (id) => this.state.items.find(i => i.id === id);
+  locById = (id) => this.state.locations.find(l => l.id === id);
+  totalOf = (id) => this.state.movements.filter(m => m.itemId === id).reduce((a, m) => a + (m.type === 'receipt' ? m.qty : -m.qty), 0);
+  balOf = (id, loc) => this.state.movements.filter(m => m.itemId === id && m.locId === loc).reduce((a, m) => a + (m.type === 'receipt' ? m.qty : -m.qty), 0);
+  locQty = (loc) => this.state.movements.filter(m => m.locId === loc).reduce((a, m) => a + (m.type === 'receipt' ? m.qty : -m.qty), 0);
+  locSkus = (loc) => {
+    const set = {};
+    this.state.items.forEach(it => { if (this.balOf(it.id, loc) > 0) set[it.id] = 1; });
+    return Object.keys(set).length;
+  };
+  statusOf = (t, r) => {
+    if (t <= r * 0.5) return { k:'critical', c:'#dc2626', bg:'#fdecec', l:'วิกฤต' };
+    if (t <= r) return { k:'low', c:'#d97706', bg:'#fef3e2', l:'ต่ำกว่าจุดสั่ง' };
+    return { k:'normal', c:'#19a55a', bg:'#e8f6ed', l:'ปกติ' };
+  };
+  condOf = (c) => c === 'used'
+    ? { k:'used', c:'#7c5cff', bg:'#efeaff', l:'สินค้ามือสอง' }
+    : { k:'new', c:'#0aa6c9', bg:'#e2f6fb', l:'สินค้าใหม่' };
+
+  // form handlers
+  onRfItem = (e) => this.setState(s => ({ rf: { ...s.rf, itemId: e.target.value } }));
+  onRfLoc = (e) => this.setState(s => ({ rf: { ...s.rf, locId: e.target.value } }));
+  onRfQty = (e) => this.setState(s => ({ rf: { ...s.rf, qty: e.target.value } }));
+  onRfNote = (e) => this.setState(s => ({ rf: { ...s.rf, note: e.target.value } }));
+  onGfItem = (e) => this.setState(s => ({ gf: { ...s.gf, itemId: e.target.value, locId: '' } }));
+  onGfLoc = (e) => this.setState(s => ({ gf: { ...s.gf, locId: e.target.value } }));
+  onGfQty = (e) => this.setState(s => ({ gf: { ...s.gf, qty: e.target.value } }));
+  onGfNote = (e) => this.setState(s => ({ gf: { ...s.gf, note: e.target.value } }));
+
+  submitReceipt = () => {
+    const f = this.state.rf;
+    const qty = Number(f.qty);
+    if (!f.itemId || !f.locId || !(qty > 0)) { this.toast('กรอกข้อมูลไม่ครบ', 'เลือกสินค้า Location และจำนวน', 'error'); return; }
+    const ref = 'GR-' + this.state.grC;
+    const it = this.itemById(f.itemId);
+    const mv = { id: ++this._mid, ref, type:'receipt', itemId:f.itemId, qty, locId:f.locId, by:'สมชาย ทองดี', note:f.note || '-', date:this.TODAY };
+    this.setState(s => ({ movements: [mv, ...s.movements], grC: s.grC + 1, rf: { itemId:'', locId:'', qty:'', note:'' } }));
+    this.toast('รับเข้าสำเร็จ', ref + ' · ' + it.name + ' +' + this.fmt(qty) + ' ' + it.unit, 'success');
+  };
+
+  submitIssue = () => {
+    const f = this.state.gf;
+    const qty = Number(f.qty);
+    if (!f.itemId || !f.locId || !(qty > 0)) { this.toast('กรอกข้อมูลไม่ครบ', 'เลือกสินค้า Location และจำนวน', 'error'); return; }
+    const avail = this.balOf(f.itemId, f.locId);
+    if (qty > avail) { this.toast('จำนวนเกินคงเหลือ', 'คงเหลือใน Location นี้ ' + this.fmt(avail) + ' ชิ้น', 'error'); return; }
+    const ref = 'GI-' + this.state.giC;
+    const it = this.itemById(f.itemId);
+    const mv = { id: ++this._mid, ref, type:'issue', itemId:f.itemId, qty, locId:f.locId, by:'สมชาย ทองดี', note:f.note || '-', date:this.TODAY };
+    this.setState(s => ({ movements: [mv, ...s.movements], giC: s.giC + 1, gf: { itemId:'', locId:'', qty:'', note:'' } }));
+    this.toast('จ่ายออกสำเร็จ', ref + ' · ' + it.name + ' −' + this.fmt(qty) + ' ' + it.unit, 'success');
+  };
+
+  selectItem = (id) => this.setState({ selItemId: id });
+  selectLoc = (id) => this.setState({ selLocId: id });
+  onItemSearch = (e) => this.setState({ itemSearch: e.target.value });
+  onMovSearch = (e) => this.setState({ movSearch: e.target.value });
+  setMovFilter = (k) => this.setState({ movFilter: k });
+  setStockCat = (k) => this.setState({ stockCat: k });
+
+  renderVals() {
+    const S = this.state;
+    const page = S.page;
+    const ct = S.countT;
+
+    // ----- nav -----
+    const navDef = [
+      { label:'หลัก', items:[ { key:'dashboard', label:'แดชบอร์ด', icon:'◫' } ] },
+      { label:'การดำเนินงาน', items:[ { key:'receipt', label:'รับเข้า', icon:'↓' }, { key:'issue', label:'จ่ายออก', icon:'↑' } ] },
+      { label:'ข้อมูลหลัก', items:[ { key:'items', label:'สินค้า', icon:'▤' }, { key:'locations', label:'ผังคลัง', icon:'◰' } ] },
+      { label:'รายงาน', items:[ { key:'stock', label:'สินค้าคงเหลือ', icon:'☰' }, { key:'movement', label:'เคลื่อนไหว', icon:'⇅' } ] },
+    ];
+    const lowList = this.state.items.filter(it => this.totalOf(it.id) <= it.reorder);
+    const navGroups = navDef.map(g => ({
+      label: g.label,
+      items: g.items.map(it => {
+        const active = it.key === page;
+        return {
+          ...it,
+          active,
+          fg: active ? '#ffffff' : '#aebccd',
+          bg: active ? 'linear-gradient(120deg,#2f6fde,#1f5fd0)' : 'transparent',
+          weight: active ? 700 : 500,
+          badge: it.key === 'items' && lowList.length ? String(lowList.length) : '',
+          onClick: () => this.navTo(it.key),
+        };
+      }),
+    }));
+
+    const titles = {
+      dashboard:['แดชบอร์ด','Dashboard'], receipt:['รับเข้าสินค้า','Goods Receipt'],
+      issue:['จ่ายออกสินค้า','Goods Issue'], items:['ข้อมูลสินค้า','Items'],
+      locations:['ผังคลัง / Location','Locations'], stock:['รายงานสินค้าคงเหลือ','Stock on Hand'],
+      movement:['รายงานการเคลื่อนไหว','Movement Report'],
+    };
+
+    const out = {
+      navGroups,
+      contentRef: this.contentRef,
+      pageTitleTh: titles[page][0],
+      pageTitleEn: titles[page][1],
+      todayLabel: '30 มิ.ย. 2569',
+      isDashboard: page==='dashboard', isReceipt: page==='receipt', isIssue: page==='issue',
+      isItems: page==='items', isLocations: page==='locations', isStock: page==='stock', isMovement: page==='movement',
+      goMovement: () => this.navTo('movement'),
+      goReceipt: () => this.navTo('receipt'),
+      goIssue: () => this.navTo('issue'),
+      toasts: S.toasts.map(t => ({
+        ...t,
+        accent: t.kind==='success' ? '#19a55a' : '#e0573e',
+        bg: t.kind==='success' ? '#e8f6ed' : '#fdeeec',
+        icon: t.kind==='success' ? '✓' : '!',
+        onClose: () => this.closeToast(t.id),
+      })),
+      // form + search handlers (must be exposed so template holes bind)
+      onRfItem: this.onRfItem, onRfLoc: this.onRfLoc, onRfQty: this.onRfQty, onRfNote: this.onRfNote, submitReceipt: this.submitReceipt,
+      onGfItem: this.onGfItem, onGfLoc: this.onGfLoc, onGfQty: this.onGfQty, onGfNote: this.onGfNote, submitIssue: this.submitIssue,
+      onItemSearch: this.onItemSearch, onMovSearch: this.onMovSearch,
+    };
+
+    // ----- shared totals -----
+    const items = this.state.items;
+    const totalPieces = items.reduce((a, it) => a + this.totalOf(it.id), 0);
+    const totalValue = items.reduce((a, it) => a + this.totalOf(it.id) * it.cost, 0);
+    const skuCount = items.length;
+    out.skuCount = skuCount;
+    out.lowCount = lowList.length;
+
+    // ----- DASHBOARD -----
+    if (out.isDashboard) {
+      out.kpis = [
+        { icon:'▤', accentBg:'#eaf1fd', accentFg:'#2f6fde', labelTh:'รายการสินค้า', labelEn:'Total SKU', value:this.fmt(skuCount*ct), delta:'+2', deltaColor:'#19a55a', deltaBg:'#e8f6ed', sub:'เดือนนี้', delay:'0s' },
+        { icon:'฿', accentBg:'#e9f7ef', accentFg:'#19a55a', labelTh:'มูลค่าสต๊อกรวม', labelEn:'Stock Value', value:this.baht(totalValue*ct), delta:'+8.4%', deltaColor:'#19a55a', deltaBg:'#e8f6ed', sub:'vs สัปดาห์ก่อน', delay:'.06s' },
+        { icon:'≣', accentBg:'#eef0fb', accentFg:'#5b62d6', labelTh:'จำนวนคงเหลือ', labelEn:'On Hand Qty', value:this.fmt(totalPieces*ct), delta:'1,995', deltaColor:'#46596f', deltaBg:'#eef2f7', sub:'ชิ้น', delay:'.12s' },
+        { icon:'⚠', accentBg:'#fdeee8', accentFg:'#e0573e', labelTh:'แจ้งเตือนสต๊อกต่ำ', labelEn:'Low Stock', value:this.fmt(lowList.length*ct), delta:'ต้องเติม', deltaColor:'#e0573e', deltaBg:'#fdeeec', sub:'รายการ', delay:'.18s' },
+      ];
+
+      // trend 7 days
+      const days = ['2026-06-24','2026-06-25','2026-06-26','2026-06-27','2026-06-28','2026-06-29','2026-06-30'];
+      const recv = days.map(d => this.state.movements.filter(m => m.date===d && m.type==='receipt').reduce((a,m)=>a+m.qty,0));
+      const iss = days.map(d => this.state.movements.filter(m => m.date===d && m.type==='issue').reduce((a,m)=>a+m.qty,0));
+      const max = Math.max(1, ...recv, ...iss);
+      const W = 480, H = 130, top = 12;
+      const xs = (i) => (i/6)*W;
+      const ys = (v) => top + (H-top) - (v/max)*(H-top);
+      const toPath = (arr) => arr.map((v,i)=>(i?'L':'M')+xs(i).toFixed(1)+' '+ys(v).toFixed(1)).join(' ');
+      out.recvPath = toPath(recv);
+      out.issPath = toPath(iss);
+      out.recvArea = toPath(recv) + ' L ' + W + ' ' + H + ' L 0 ' + H + ' Z';
+      out.trendDays = days.map(d => this.fdate(d));
+
+      // status donut
+      const norm = items.filter(it=>this.statusOf(this.totalOf(it.id),it.reorder).k==='normal').length;
+      const low = items.filter(it=>this.statusOf(this.totalOf(it.id),it.reorder).k==='low').length;
+      const crit = items.filter(it=>this.statusOf(this.totalOf(it.id),it.reorder).k==='critical').length;
+      const tot = Math.max(1, norm+low+crit);
+      const p1 = (norm/tot*100), p2 = ((norm+low)/tot*100);
+      out.donutStyle = 'conic-gradient(#19a55a 0 '+p1.toFixed(1)+'%, #d97706 '+p1.toFixed(1)+'% '+p2.toFixed(1)+'%, #dc2626 '+p2.toFixed(1)+'% 100%)';
+      out.donutSegs = [
+        { color:'#19a55a', label:'ปกติ', count:norm },
+        { color:'#d97706', label:'ต่ำกว่าจุดสั่ง', count:low },
+        { color:'#dc2626', label:'วิกฤต', count:crit },
+      ];
+
+      out.lowStock = lowList.map(it => {
+        const t = this.totalOf(it.id);
+        const st = this.statusOf(t, it.reorder);
+        return { sku:it.id, name:it.name, unit:it.unit, qty:this.fmt(t), reorder:it.reorder, color:st.c, onClick:()=>{ this.selectItem(it.id); this.navTo('items'); } };
+      });
+
+      out.recentMoves = this.state.movements.slice(0,6).map(m => {
+        const it = this.itemById(m.itemId);
+        const isR = m.type==='receipt';
+        return { name:it.name, ref:m.ref, loc:m.locId, date:this.fdate(m.date), arrow:isR?'↓':'↑',
+          bg:isR?'#e8f6ed':'#fdeeec', fg:isR?'#19a55a':'#e0573e', qtyTxt:(isR?'+':'−')+this.fmt(m.qty) };
+      });
+    }
+
+    // ----- item options (shared) -----
+    out.itemOptions = items.map(it => ({ id:it.id, label:it.id+' · '+it.name }));
+    out.locOptions = this.state.locations.map(l => ({ id:l.id, label:l.id+' · '+l.name }));
+
+    // ----- RECEIPT -----
+    if (out.isReceipt) {
+      out.rf = S.rf;
+      out.grRef = 'GR-' + S.grC;
+      const it = this.itemById(S.rf.itemId);
+      const loc = this.locById(S.rf.locId);
+      const curr = (S.rf.itemId && S.rf.locId) ? this.balOf(S.rf.itemId, S.rf.locId) : null;
+      const add = Number(S.rf.qty) || 0;
+      out.rPrev = {
+        itemName: it ? it.name : 'ยังไม่เลือกสินค้า',
+        curr: curr===null ? '—' : this.fmt(curr),
+        add: this.fmt(add),
+        next: curr===null ? '—' : this.fmt(curr + add),
+        unit: it ? it.unit : '',
+        locName: loc ? loc.id : '',
+      };
+      out.recentReceipts = this.state.movements.filter(m=>m.type==='receipt').slice(0,7).map(m=>({ ref:m.ref, name:this.itemById(m.itemId).name, loc:m.locId, qty:this.fmt(m.qty), date:this.fdate(m.date) }));
+    }
+
+    // ----- ISSUE -----
+    if (out.isIssue) {
+      out.gf = S.gf;
+      out.giRef = 'GI-' + S.giC;
+      const it = this.itemById(S.gf.itemId);
+      const loc = this.locById(S.gf.locId);
+      // only locations that hold this item
+      out.gfLocOptions = S.gf.itemId
+        ? this.state.locations.filter(l => this.balOf(S.gf.itemId, l.id) > 0).map(l => ({ id:l.id, label:l.id+' · คงเหลือ '+this.fmt(this.balOf(S.gf.itemId,l.id)) }))
+        : this.state.locations.map(l => ({ id:l.id, label:l.id+' · '+l.name }));
+      const curr = (S.gf.itemId && S.gf.locId) ? this.balOf(S.gf.itemId, S.gf.locId) : null;
+      const sub = Number(S.gf.qty) || 0;
+      const next = curr===null ? null : curr - sub;
+      const warn = curr!==null && sub > curr;
+      out.gPrev = {
+        itemName: it ? it.name : 'ยังไม่เลือกสินค้า',
+        curr: curr===null ? '—' : this.fmt(curr),
+        sub: this.fmt(sub),
+        next: next===null ? '—' : this.fmt(Math.max(0,next)),
+        unit: it ? it.unit : '',
+        locName: loc ? loc.id : '',
+        warn,
+        boxBg: warn ? 'rgba(224,87,62,.18)' : 'rgba(25,165,90,.16)',
+        boxBorder: warn ? 'rgba(224,87,62,.45)' : 'rgba(25,165,90,.4)',
+        nextColor: warn ? '#ffb9a8' : '#8ee6b0',
+        nextLabelColor: warn ? '#ffb9a8' : '#8ee6b0',
+      };
+      out.recentIssues = this.state.movements.filter(m=>m.type==='issue').slice(0,7).map(m=>({ ref:m.ref, name:this.itemById(m.itemId).name, loc:m.locId, qty:this.fmt(m.qty), date:this.fdate(m.date) }));
+    }
+
+    // ----- ITEMS -----
+    if (out.isItems) {
+      out.itemSearch = S.itemSearch;
+      const q = S.itemSearch.trim().toLowerCase();
+      const maxTot = Math.max(1, ...items.map(it=>this.totalOf(it.id)));
+      out.itemRows = items.filter(it => !q || it.name.toLowerCase().includes(q) || it.id.toLowerCase().includes(q) || it.en.toLowerCase().includes(q)).map(it => {
+        const t = this.totalOf(it.id);
+        const st = this.statusOf(t, it.reorder);
+        const active = it.id === S.selItemId;
+        const cnd = this.condOf(it.condition);
+        return { sku:it.id, name:it.name, cat:it.cat, unit:it.unit, qty:this.fmt(t), statusColor:st.c,
+          condLabel:cnd.l, condColor:cnd.c, condBg:cnd.bg,
+          rowBg: active?'#eef5ff':'transparent', rowBorder: active?'#cfe0f8':'transparent', onClick:()=>this.selectItem(it.id) };
+      });
+
+      const sel = this.itemById(S.selItemId) || items[0];
+      const st = this.totalOf(sel.id);
+      const stt = this.statusOf(st, sel.reorder);
+      const selCnd = this.condOf(sel.condition);
+      out.sel = { name:sel.name, sku:sel.id, en:sel.en, statusLabel:stt.l, statusColor:stt.c, statusBg:stt.bg,
+        condLabel:selCnd.l, condColor:selCnd.c, condBg:selCnd.bg };
+      out.selStats = [
+        { label:'คงเหลือรวม', value:this.fmt(st), color:'#16263b' },
+        { label:'มูลค่าคงเหลือ', value:this.baht(st*sel.cost), color:'#16263b' },
+        { label:'จุดสั่งซื้อ', value:this.fmt(sel.reorder), color:'#d97706' },
+        { label:'ต้นทุน/หน่วย', value:this.baht(sel.cost), color:'#16263b' },
+      ];
+      const byLoc = this.state.locations.map(l => ({ code:l.id, name:l.name, q:this.balOf(sel.id, l.id) })).filter(x=>x.q>0);
+      const maxL = Math.max(1, ...byLoc.map(x=>x.q));
+      out.selByLoc = byLoc.map(x => ({ code:x.code, name:x.name, qty:this.fmt(x.q), pct:Math.round(x.q/maxL*100) }));
+      out.selHistory = this.state.movements.filter(m=>m.itemId===sel.id).map(m=>{ const isR=m.type==='receipt'; return { ref:m.ref, loc:m.locId, date:this.fdate(m.date), arrow:isR?'↓':'↑', bg:isR?'#e8f6ed':'#fdeeec', fg:isR?'#19a55a':'#e0573e', qtyTxt:(isR?'+':'−')+this.fmt(m.qty) }; });
+    }
+
+    // ----- LOCATIONS -----
+    if (out.isLocations) {
+      out.locCards = this.state.locations.map((l, i) => {
+        const q = this.locQty(l.id);
+        const fill = Math.min(100, Math.round(q/l.cap*100));
+        const fc = fill>=85 ? '#dc2626' : fill>=60 ? '#d97706' : '#2f6fde';
+        const active = l.id === S.selLocId;
+        return { code:l.id, name:l.name, zone:l.zone, qty:this.fmt(q), cap:this.fmt(l.cap), fillPct:fill, fillColor:fc,
+          skuCount:this.locSkus(l.id), border: active?'#2f6fde':'#e6ecf3', delay:(i*0.05).toFixed(2)+'s', onClick:()=>this.selectLoc(l.id) };
+      });
+      const sl = this.locById(S.selLocId) || this.state.locations[0];
+      const slq = this.locQty(sl.id);
+      out.selLoc = { code:sl.id, name:sl.name, zone:sl.zone, qty:this.fmt(slq), fillPct:Math.min(100,Math.round(slq/sl.cap*100)), skuCount:this.locSkus(sl.id) };
+      const slItems = items.map(it => ({ it, q:this.balOf(it.id, sl.id) })).filter(x=>x.q>0);
+      const maxq = Math.max(1, ...slItems.map(x=>x.q));
+      out.selLocItems = slItems.map(x => ({ sku:x.it.id, name:x.it.name, unit:x.it.unit, qty:this.fmt(x.q), pct:Math.round(x.q/maxq*100) }));
+      out.selLocEmpty = slItems.length === 0;
+    }
+
+    // ----- STOCK REPORT -----
+    if (out.isStock) {
+      const cats = ['all', ...Array.from(new Set(items.map(it=>it.cat)))];
+      out.catChips = cats.map(c => {
+        const active = c === S.stockCat;
+        return { label: c==='all'?'ทั้งหมด':c, key:c, active,
+          border: active?'#2f6fde':'#e2e9f1', bg: active?'#2f6fde':'#fff', fg: active?'#fff':'#46596f',
+          onClick:()=>this.setStockCat(c) };
+      });
+      const filt = items.filter(it => S.stockCat==='all' || it.cat===S.stockCat);
+      const maxTot = Math.max(1, ...filt.map(it=>this.totalOf(it.id)));
+      out.stockRows = filt.map(it => {
+        const t = this.totalOf(it.id);
+        const st = this.statusOf(t, it.reorder);
+        return { sku:it.id, name:it.name, cat:it.cat, reorder:this.fmt(it.reorder), qty:this.fmt(t),
+          barPct:Math.round(t/maxTot*100), value:this.baht(t*it.cost), statusColor:st.c, statusBg:st.bg, statusLabel:st.l };
+      });
+      out.stockTotalValue = this.baht(filt.reduce((a,it)=>a+this.totalOf(it.id)*it.cost,0));
+      out.stockCountTxt = this.fmt(filt.length);
+      out.stockQtyTxt = this.fmt(filt.reduce((a,it)=>a+this.totalOf(it.id),0));
+    }
+
+    // ----- MOVEMENT REPORT -----
+    if (out.isMovement) {
+      out.movSearch = S.movSearch;
+      const chips = [ ['all','ทั้งหมด'], ['receipt','รับเข้า'], ['issue','จ่ายออก'] ];
+      out.movChips = chips.map(([k,label]) => {
+        const active = k === S.movFilter;
+        return { label, key:k, active, border:active?'#2f6fde':'#e2e9f1', bg:active?'#2f6fde':'#fff', fg:active?'#fff':'#46596f', onClick:()=>this.setMovFilter(k) };
+      });
+      const q = S.movSearch.trim().toLowerCase();
+      const rows = this.state.movements.filter(m => {
+        if (S.movFilter !== 'all' && m.type !== S.movFilter) return false;
+        if (!q) return true;
+        const it = this.itemById(m.itemId);
+        return m.ref.toLowerCase().includes(q) || it.name.toLowerCase().includes(q) || m.locId.toLowerCase().includes(q) || it.id.toLowerCase().includes(q);
+      });
+      out.movRows = rows.map(m => { const isR=m.type==='receipt'; return { date:this.fdate(m.date), ref:m.ref, typeLabel:isR?'รับเข้า':'จ่ายออก', bg:isR?'#e8f6ed':'#fdeeec', fg:isR?'#19a55a':'#e0573e', name:this.itemById(m.itemId).name, loc:m.locId, qtyTxt:(isR?'+':'−')+this.fmt(m.qty), by:m.by }; });
+      out.sumIn = this.fmt(rows.filter(m=>m.type==='receipt').reduce((a,m)=>a+m.qty,0));
+      out.sumOut = this.fmt(rows.filter(m=>m.type==='issue').reduce((a,m)=>a+m.qty,0));
+      const net = rows.reduce((a,m)=>a+(m.type==='receipt'?m.qty:-m.qty),0);
+      out.sumNet = (net>=0?'+':'−')+this.fmt(Math.abs(net));
+      out.movCountTxt = this.fmt(rows.length);
+    }
+
+    return out;
+  }
+}
+</script>
+</body>
+</html>

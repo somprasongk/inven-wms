@@ -1,0 +1,9 @@
+# Local tooling / editor
+.claude/
+.wrangler/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# The design-source file is kept, but its local preview scaffolding is not needed in the repo.
